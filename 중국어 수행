@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>중국어 단어 연습</title>
+
+<style>
+body{
+    margin:0;
+    background:#f5f5f5;
+    font-family:sans-serif;
+    text-align:center;
+}
+
+#menu{
+    margin-top:120px;
+}
+
+button{
+    font-size:24px;
+    padding:12px 24px;
+    margin:10px;
+    cursor:pointer;
+}
+
+#study{
+    display:none;
+    height:100vh;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    cursor:pointer;
+}
+
+#progress{
+    font-size:24px;
+    margin-bottom:20px;
+}
+
+#hanzi{
+    font-size:72px;
+    margin-bottom:30px;
+}
+
+#answer{
+    font-size:32px;
+    display:none;
+    line-height:1.8;
+}
+
+#wrongBtn{
+    display:none;
+    margin-top:20px;
+}
+
+#guide{
+    position:fixed;
+    bottom:20px;
+    width:100%;
+    color:gray;
+}
+</style>
+</head>
+<body>
+
+<div id="menu">
+    <h1>중국어 단어 연습</h1>
+
+    <button onclick="startExam('performance')">
+        수행평가 (1~9번)
+    </button>
+
+    <button onclick="startExam('final')">
+        기말고사 (학습지 전체)
+    </button>
+</div>
+
+<div id="study">
+
+    <div id="progress"></div>
+
+    <div id="hanzi"></div>
+
+    <div id="answer"></div>
+
+    <button id="wrongBtn">모름</button>
+
+    <div id="guide">
+        한자를 보고 뜻을 생각한 뒤 화면을 클릭하세요
+    </div>
+
+</div>
+
+<script>
+
+const performance = [
+{hanzi:"不累", pinyin:"bù lèi", meaning:"피곤하지 않다"},
+{hanzi:"不饿", pinyin:"bù è", meaning:"배고프지 않다"},
+{hanzi:"不是", pinyin:"bú shì", meaning:"~이 아니다"},
+{hanzi:"不热", pinyin:"bù rè", meaning:"덥지 않다"},
+{hanzi:"不忙", pinyin:"bù máng", meaning:"바쁘지 않다"},
+{hanzi:"不渴", pinyin:"bù kě", meaning:"목마르지 않다"},
+{hanzi:"不好", pinyin:"bù hǎo", meaning:"좋지 않다"},
+{hanzi:"不难", pinyin:"bù nán", meaning:"어렵지 않다"},
+{hanzi:"不高兴", pinyin:"bù gāoxìng", meaning:"기쁘지 않다"}
+];
+
+const finalExam = [
+
+...performance,
+
+{hanzi:"认识", pinyin:"rènshi", meaning:"알다"},
+{hanzi:"汉语", pinyin:"Hànyǔ", meaning:"중국어"},
+{hanzi:"桌子", pinyin:"zhuōzi", meaning:"책상"},
+{hanzi:"电脑", pinyin:"diànnǎo", meaning:"컴퓨터"},
+{hanzi:"手机", pinyin:"shǒujī", meaning:"휴대전화"},
+{hanzi:"弟弟", pinyin:"dìdi", meaning:"남동생"},
+{hanzi:"妹妹", pinyin:"mèimei", meaning:"여동생"},
+{hanzi:"哥哥", pinyin:"gēge", meaning:"오빠, 형"},
+{hanzi:"姐姐", pinyin:"jiějie", meaning:"언니, 누나"},
+
+{
+hanzi:"认识你很高兴",
+pinyin:"Rènshi nǐ hěn gāoxìng",
+meaning:"너를 알게 되어 기쁘다"
+},
+
+{
+hanzi:"我不是美国人",
+pinyin:"Wǒ bú shì Měiguórén",
+meaning:"나는 미국인이 아니다"
+},
+
+{
+hanzi:"你是中国人吗？",
+pinyin:"Nǐ shì Zhōngguórén ma?",
+meaning:"너는 중국인이니?"
+},
+
+{
+hanzi:"你叫什么名字？",
+pinyin:"Nǐ jiào shénme míngzi?",
+meaning:"너의 이름이 뭐니?"
+},
+
+{
+hanzi:"他是我的朋友",
+pinyin:"Tā shì wǒ de péngyou",
+meaning:"그(그녀)는 나의 친구다"
+},
+
+{
+hanzi:"汉语很有意思",
+pinyin:"Hànyǔ hěn yǒu yìsi",
+meaning:"중국어는 매우 재미있다"
+}
+
+];
+
+let currentSet = [];
+let index = 0;
+let showingAnswer = false;
+let wrongWords = [];
+
+function shuffle(array){
+    for(let i=array.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        [array[i],array[j]]=[array[j],array[i]];
+    }
+}
+
+function startExam(type){
+
+    currentSet =
+        type === "performance"
+        ? [...performance]
+        : [...finalExam];
+
+    shuffle(currentSet);
+
+    index = 0;
+    showingAnswer = false;
+    wrongWords = [];
+
+    document.getElementById("menu").style.display="none";
+    document.getElementById("study").style.display="flex";
+
+    showQuestion();
+}
+
+function showQuestion(){
+
+    document.getElementById("progress").textContent =
+        (index+1) + " / " + currentSet.length;
+
+    document.getElementById("hanzi").textContent =
+        currentSet[index].hanzi;
+
+    document.getElementById("answer").style.display="none";
+
+    document.getElementById("wrongBtn").style.display="inline-block";
+
+    showingAnswer = false;
+}
+
+document.getElementById("wrongBtn")
+.addEventListener("click",(e)=>{
+
+    e.stopPropagation();
+
+    if(!wrongWords.includes(currentSet[index])){
+        wrongWords.push(currentSet[index]);
+    }
+
+    document.getElementById("answer").innerHTML =
+        currentSet[index].pinyin +
+        "<br><br>" +
+        currentSet[index].meaning;
+
+    document.getElementById("answer").style.display="block";
+
+    document.getElementById("wrongBtn").style.display="none";
+
+    showingAnswer = true;
+});
+
+document.getElementById("study")
+.addEventListener("click",()=>{
+
+    if(!showingAnswer){
+
+        document.getElementById("answer").innerHTML =
+            currentSet[index].pinyin +
+            "<br><br>" +
+            currentSet[index].meaning;
+
+        document.getElementById("answer").style.display="block";
+
+        document.getElementById("wrongBtn").style.display="none";
+
+        showingAnswer = true;
+    }
+    else{
+
+        index++;
+
+        if(index >= currentSet.length){
+
+            if(wrongWords.length > 0){
+
+                if(confirm(
+                    "학습 완료!\n\n틀린 문제 "
+                    + wrongWords.length +
+                    "개를 다시 풀까요?"
+                )){
+                    currentSet = [...wrongWords];
+                    shuffle(currentSet);
+
+                    wrongWords = [];
+                    index = 0;
+
+                    showQuestion();
+                    return;
+                }
+            }
+
+            alert("모든 학습 완료!");
+
+            document.getElementById("study").style.display="none";
+            document.getElementById("menu").style.display="block";
+
+            return;
+        }
+
+        showQuestion();
+    }
+});
+
+</script>
+
+</body>
+</html>
